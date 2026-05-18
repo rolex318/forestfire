@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <title>FWI Predictor | 3D Fire Weather Index</title>
+    <!-- Google Fonts + modern smooth styling -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        background: radial-gradient(circle at 10% 30%, #0b1120, #030614);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        padding: 1.5rem;
+        perspective: 1400px;
+        position: relative;
+      }
+
+      /* floating glow / 3D ambient effect */
+      body::before {
+        content: "";
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          ellipse at 40% 50%,
+          rgba(255, 120, 50, 0.08),
+          transparent 70%
+        );
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* MAIN 3D CARD */
+      .login {
+        background: rgba(22, 28, 40, 0.92);
+        /* backdrop-filter: blur(2px); */
+        max-width: 620px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 2rem 2rem 2.5rem;
+        border-radius: 2.5rem;
+        box-shadow:
+          0 25px 45px -12px rgba(0, 0, 0, 0.7),
+          0 8px 18px rgba(0, 0, 0, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        transform-style: preserve-3d;
+        transform: translateZ(0) rotateX(0deg) rotateY(0deg);
+        position: relative;
+        z-index: 2;
+      }
+
+      /* 3D hover depth + subtle tilt */
+      .login:hover {
+        transform: translateY(-8px) rotateX(2deg) rotateY(1deg);
+        box-shadow:
+          0 35px 55px -18px rgba(0, 0, 0, 0.9),
+          0 12px 28px rgba(0, 0, 0, 0.5),
+          inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 140, 50, 0.4);
+      }
+
+      /* 3D heading with text-shadow extrusion */
+      .login h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        text-align: center;
+        background: linear-gradient(135deg, #ffd5a4, #ff8c42, #f05a28);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        letter-spacing: -0.3px;
+        margin-bottom: 1.8rem;
+        text-shadow:
+          0 2px 4px rgba(0, 0, 0, 0.2),
+          0 5px 12px rgba(0, 0, 0, 0.3);
+        transform: translateZ(6px);
+        transition: transform 0.2s;
+      }
+
+      /* form group spacing (removed <br> but kept block structure) */
+      .login form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 1.8rem;
+      }
+
+      /* 3D embossed input fields */
+      .login input {
+        width: 100%;
+        padding: 1rem 1.2rem;
+        font-size: 1rem;
+        font-weight: 500;
+        font-family: "Inter", monospace;
+        background: #10141f;
+        border: none;
+        border-radius: 1.2rem;
+        color: #f0f3fa;
+        transition: all 0.25s ease;
+        box-shadow:
+          inset 0 3px 8px rgba(0, 0, 0, 0.5),
+          inset 0 1px 0 rgba(255, 255, 255, 0.05),
+          0 1px 2px rgba(0, 0, 0, 0.2);
+        outline: none;
+        /* backdrop-filter: blur(2px); */
+        letter-spacing: 0.2px;
+      }
+
+      .login input::placeholder {
+        color: #7e89a3;
+        font-weight: 400;
+        letter-spacing: 0.2px;
+        font-size: 0.9rem;
+      }
+
+      /* focus 3D lift effect */
+      .login input:focus {
+        transform: translateY(-2px) scale(1.01);
+        background: #181f2e;
+        box-shadow:
+          inset 0 1px 2px rgba(255, 255, 255, 0.1),
+          0 8px 18px rgba(0, 0, 0, 0.3),
+          0 0 0 3px rgba(255, 110, 64, 0.4);
+        border-radius: 1.2rem;
+        color: #ffffff;
+      }
+
+      /* 3D BEVEL BUTTON */
+      .login button {
+        background: linear-gradient(145deg, #ff7a2f, #e15517);
+        border: none;
+        padding: 1rem 1.5rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        font-family: "Inter", sans-serif;
+        color: white;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        border-radius: 2.5rem;
+        margin-top: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.2, 1.2, 0.3, 1);
+        box-shadow:
+          0 8px 0 #962d00,
+          0 10px 20px rgba(0, 0, 0, 0.3),
+          inset 0 1px 1px rgba(255, 255, 255, 0.4);
+        transform: translateY(-2px);
+        position: relative;
+      }
+
+      /* button interactive 3D press + hover */
+      .login button:hover {
+        background: linear-gradient(145deg, #ff904f, #f16628);
+        transform: translateY(-4px);
+        box-shadow:
+          0 12px 0 #7a2500,
+          0 18px 28px rgba(0, 0, 0, 0.4),
+          inset 0 1px 1px rgba(255, 255, 255, 0.5);
+      }
+
+      .login button:active {
+        transform: translateY(4px);
+        box-shadow:
+          0 4px 0 #962d00,
+          0 8px 18px rgba(0, 0, 0, 0.3);
+        transition: 0.05s linear;
+      }
+
+      /* result box: 3D panel with glassmorphic depth */
+      .login h2 {
+        background: rgba(12, 18, 28, 0.85);
+
+        font-size: 1.45rem;
+        font-weight: 600;
+        text-align: center;
+        padding: 1.1rem 0.8rem;
+        border-radius: 2rem;
+        margin-top: 1.8rem;
+        color: #ffe3b6;
+        border: 1px solid rgba(255, 140, 70, 0.5);
+        box-shadow:
+          0 8px 20px rgba(0, 0, 0, 0.4),
+          inset 0 1px 1px rgba(255, 255, 255, 0.1);
+        letter-spacing: -0.2px;
+        word-break: break-word;
+        transition: all 0.2s;
+        transform: translateZ(5px);
+      }
+
+      /* Add a subtle 3D glow effect inside result */
+      .login h2 span {
+        font-weight: 800;
+        color: #ffb347;
+        text-shadow: 0 0 6px rgba(255, 100, 0, 0.5);
+      }
+
+      /* improve spacing and accessibility */
+      .login input:-webkit-autofill,
+      .login input:-webkit-autofill:focus {
+        transition:
+          background-color 0s 600000s,
+          color 0s 600000s;
+        -webkit-text-fill-color: #f0f3fa;
+      }
+
+      /* responsiveness: 3D still works on mobile */
+      @media (max-width: 550px) {
+        .login {
+          padding: 1.5rem;
+          border-radius: 2rem;
+        }
+        .login h1 {
+          font-size: 1.7rem;
+          margin-bottom: 1.2rem;
+        }
+        .login input {
+          padding: 0.85rem 1rem;
+          font-size: 0.9rem;
+        }
+        .login button {
+          font-size: 1rem;
+          padding: 0.85rem 1rem;
+        }
+        .login h2 {
+          font-size: 1.2rem;
+          padding: 0.9rem;
+        }
+      }
+
+      /* subtle 3D animation on card load */
+      @keyframes cardFloat {
+        0% {
+          opacity: 0;
+          transform: translateY(35px) rotateX(-5deg);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) rotateX(0deg);
+        }
+      }
+      .login {
+        animation: cardFloat 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+      }
+
+      /* custom scroll & ring */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0a0f18;
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #ff7733;
+        border-radius: 10px;
+      }
+
+      /* additional 3d effect: tiny fire-like accent */
+      .login::after {
+        content: "";
+        position: absolute;
+        bottom: -8px;
+        left: 10%;
+        width: 80%;
+        height: 20px;
+        background: radial-gradient(
+          ellipse,
+          rgba(255, 100, 30, 0.2),
+          transparent
+        );
+        filter: blur(12px);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: -1;
+        transition: opacity 0.3s;
+      }
+      .login:hover::after {
+        opacity: 0.9;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login">
+      <h1>🔥 FWI Prediction • 3D Intelligence</h1>
+      <!-- Main Input for Receiving Query to our ML -->
+      <form action="{{url_for('predict_datapoint')}}" method="post">
+        <input
+          type="text"
+          name="Temperature"
+          placeholder="🌡️ Temperature (°C)"
+          required="required"
+        />
+        <input
+          type="text"
+          name="RH"
+          placeholder="💧 Relative Humidity (%)"
+          required="required"
+        />
+        <input
+          type="text"
+          name="WS"
+          placeholder="🌬️ Wind Speed (km/h)"
+          required="required"
+        />
+        <input
+          type="text"
+          name="Rain"
+          placeholder="☔ Rain (mm)"
+          required="required"
+        />
+        <input
+          type="text"
+          name="FFMC"
+          placeholder="🔥 FFMC (Fine Fuel Moisture Code)"
+          required="required"
+        />
+        <input
+          type="text"
+          name="DMC"
+          placeholder="🌲 DMC (Duff Moisture Code)"
+          required="required"
+        />
+        <input
+          type="text"
+          name="ISI"
+          placeholder="⚡ ISI (Initial Spread Index)"
+          required="required"
+        />
+        <input
+          type="text"
+          name="Classes"
+          placeholder="📊 Fire Weather Class"
+          required="required"
+        />
+        <input
+          type="text"
+          name="Region"
+          placeholder="🗺️ Region index"
+          required="required"
+        />
+        <button type="submit" class="btn btn-primary btn-block btn-large">
+          🚀 PREDICT FWI
+        </button>
+      </form>
+      <h2>
+        📡 THE FWI PREDICTION IS &nbsp;
+        <span>{{result}}</span>
+      </h2>
+    </div>
+  </body>
+</html>
